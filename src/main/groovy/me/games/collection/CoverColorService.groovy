@@ -31,13 +31,22 @@ class CoverColorService {
     /** Marks a cover whose colour could not be read, so it isn't downloaded again. */
     private static final String UNKNOWN = ''
 
-    private final Map<String, String> cache = Collections.synchronizedMap(
-            new LinkedHashMap<String, String>(1024, 0.75f, true) {
-                @Override
-                protected boolean removeEldestEntry(Map.Entry<String, String> eldest) {
-                    size() > CACHE_SIZE
-                }
-            })
+    /** Least-recently-used map that forgets the oldest entry once it holds more than maxSize. */
+    static class LruCache<K, V> extends LinkedHashMap<K, V> {
+        final int maxSize
+
+        LruCache(int maxSize) {
+            super(1024, 0.75f, true)
+            this.maxSize = maxSize
+        }
+
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {
+            this.size() > maxSize
+        }
+    }
+
+    private final Map<String, String> cache = Collections.synchronizedMap(new LruCache<String, String>(CACHE_SIZE))
 
     private final ExecutorService pool = Executors.newFixedThreadPool(8, { Runnable r ->
         Thread t = new Thread(r, 'cover-color')
@@ -63,11 +72,16 @@ class CoverColorService {
         // Locals, so the tasks don't depend on private member lookup from inside closures.
         def colors = cache
         def service = this
+        def logger = log
         def missing = games.collect { it.thumbnailUrl ?: it.imageUrl }.findAll { it && !colors.containsKey(it) }.unique()
         if (missing) {
             List<Callable<Void>> tasks = missing.collect { url ->
                 ({ ->
-                    colors.put(url, service.safeColorOf(url))
+                    try {
+                        colors.put(url, service.safeColorOf(url))
+                    } catch (Throwable t) {
+                        logger.warn("Could not analyse cover $url", t)
+                    }
                     null
                 } as Callable<Void>)
             }

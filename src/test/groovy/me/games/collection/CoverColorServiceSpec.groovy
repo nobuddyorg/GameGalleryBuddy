@@ -78,4 +78,18 @@ class CoverColorServiceSpec extends Specification {
             downloads.get() == 2
             games*.color == ['#0000ff', null, '#0000ff']
     }
+
+    def "LruCache - forgets the least recently used entry"() {
+        given:
+            def cache = new CoverColorService.LruCache<String, String>(2)
+
+        when:
+            cache.a = '1'
+            cache.b = '2'
+            cache.get('a')
+            cache.c = '3'
+
+        then:
+            cache.keySet() as List == ['a', 'c']
+    }
 }
