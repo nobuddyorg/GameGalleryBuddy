@@ -19,7 +19,7 @@ enum WallpaperOrder {
                 Collections.shuffle(games)
                 break
             case COLOR:
-                games.sort { CoverColorService.rainbowKey(it.color) }
+                games.sort { CoverColorService.rainbowKey((Game) it) }
                 break
             case NAME:
                 games.sort { (it.name ?: '').toLowerCase() }
