@@ -51,7 +51,7 @@ class HtmlBuilderSpec extends Specification {
         then:
             println(result)
 
-            result.contains("<title>testuser's colelction</title>")
+            result.contains("<title>testuser's collection</title>")
             result.contains("<img alt='Game 1' title='' src='https://example.com/game1.jpg'")
             result.contains("<img alt='Game 2' title='' src='https://example.com/game2.jpg'")
             result.contains("href='https://boardgamegeek.com/boardgame/1'")
@@ -178,6 +178,108 @@ class HtmlBuilderSpec extends Specification {
 
         then:
             assert gamesBeforeShuffle != gamesAfterShuffle
+    }
+
+    static String richItem(Map a) {
+        """<item objectid="${a.id}" objecttype="thing" subtype="boardgame">
+             <name>${a.name ?: "Game ${a.id}"}</name>
+             <thumbnail>https://cf.geekdo-images.com/t${a.id}.jpg</thumbnail>
+             <image>https://cf.geekdo-images.com/i${a.id}.jpg</image>
+             <stats><rating value="${a.rating ?: 'N/A'}"/></stats>
+             <status own="1"/>
+             <numplays>${a.plays ?: 0}</numplays>
+           </item>"""
+    }
+
+    def "build - weights tiles by plays and serves sharp images to big tiles"() {
+        given:
+            bggScraper.fetchCollection("alice") >> new XmlSlurper().parseText(
+                    "<items>${richItem(id: 1, plays: 100)}${richItem(id: 2, plays: 1)}</items>")
+
+        when:
+            def html = htmlBuilder.build(new WallpaperOptions(username: 'alice', size: 100, weight: TileWeighter.Weight.PLAYS))
+
+        then:
+            html.contains("class='tile s3' data-id='1'")
+            html.contains("class='tile s1' data-id='2'")
+            // a 3×3 tile is 300px wide, so its fallback src is the full image
+            html.contains("src='https://cf.geekdo-images.com/i1.jpg'")
+            html.contains("src='https://cf.geekdo-images.com/t2.jpg'")
+            html.contains("srcset='https://cf.geekdo-images.com/t1.jpg 200w, https://cf.geekdo-images.com/i1.jpg 1200w' sizes='300px'")
+            html.contains("grid-auto-flow: row dense")
+    }
+
+    def "build - group wall shows owner badges and a legend"() {
+        given:
+            bggScraper.fetchCollection("alice") >> new XmlSlurper().parseText("<items>${richItem(id: 1)}</items>")
+            bggScraper.fetchCollection("bob") >> new XmlSlurper().parseText("<items>${richItem(id: 1)}${richItem(id: 2)}</items>")
+
+        when:
+            def html = htmlBuilder.build(new WallpaperOptions(username: 'alice, bob'))
+
+        then:
+            html.contains("<title>alice, bob: group collection</title>")
+            html.contains("data-owners='alice,bob'")
+            html.contains("<i style='background-color: #e6194b' title='alice'>A</i><i style='background-color: #3cb44b' title='bob'>B</i>")
+            html.contains("<div class='legend'>")
+            html.contains('data-owner-colors=\'{"alice":"#e6194b","bob":"#3cb44b"}\'')
+    }
+
+    def "build - owner badges can be switched off"() {
+        given:
+            bggScraper.fetchCollection(_) >> new XmlSlurper().parseText("<items>${richItem(id: 1)}</items>")
+
+        when:
+            def html = htmlBuilder.build(new WallpaperOptions(username: 'alice,bob', showOwners: false))
+
+        then:
+            !html.contains("<span class='owners'>")
+            !html.contains("<div class='legend'>")
+    }
+
+    def "build - rainbow order asks for cover colours"() {
+        given:
+            def colors = Mock(CoverColorService)
+            def builder = new HtmlBuilder(new CollectionLoader(bggScraper), colors)
+            bggScraper.fetchCollection("alice") >> new XmlSlurper().parseText("<items>${richItem(id: 1)}${richItem(id: 2)}</items>")
+
+        when:
+            def html = builder.build(new WallpaperOptions(username: 'alice', order: WallpaperOrder.COLOR))
+
+        then:
+            1 * colors.annotate(_) >> { args ->
+                args[0].find { it.id == '1' }.color = '#0000ff'
+                args[0].find { it.id == '2' }.color = '#ff0000'
+            }
+            html.indexOf("data-id='2'") < html.indexOf("data-id='1'")
+            html.contains("<option value='color' selected='selected'>")
+    }
+
+    def "build - escapes names that contain markup"() {
+        given:
+            bggScraper.fetchCollection("alice") >> new XmlSlurper().parseText(
+                    "<items>${richItem(id: 1, name: '&lt;script&gt;alert(1)&lt;/script&gt;')}</items>")
+
+        when:
+            def html = htmlBuilder.build(new WallpaperOptions(username: 'alice', showName: true))
+
+        then:
+            !html.contains('<script>alert(1)')
+            html.contains('&lt;script&gt;alert(1)&lt;/script&gt;')
+    }
+
+    def "build - includes the export and mosaic tools"() {
+        given:
+            bggScraper.fetchCollection("alice") >> new XmlSlurper().parseText("<items>${richItem(id: 1)}</items>")
+
+        when:
+            def html = htmlBuilder.build(new WallpaperOptions(username: 'alice'))
+
+        then:
+            html.contains("id='export-btn'")
+            html.contains("id='mosaic-btn'")
+            html.contains("<script src='/wallpaper-tools.js'></script>")
+            html.contains("initWallpaperTools();")
     }
 
     def extractGameOrder(String html) {

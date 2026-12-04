@@ -32,7 +32,7 @@ class BGGScraper {
         }
 
         String baseUrl = 'https://boardgamegeek.com/xmlapi2/collection'
-        String urlString = "$baseUrl?username=$username&stats=1"
+        String urlString = "$baseUrl?username=${URLEncoder.encode(username, 'UTF-8')}&stats=1"
 
         String content
         Exception lastError

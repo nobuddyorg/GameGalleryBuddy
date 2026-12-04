@@ -11,11 +11,16 @@
 ## Features
 
 - **Any public collection:** Type a BGG username, click **Generate Wallpaper**, done. No sign-up.
+- **Your shelf by love:** Make the games you play most, or rate highest, take up 2×2 or 3×3 tiles. Your favourites stand out at a glance.
+- **Rainbow shelf:** Sort the covers by their dominant colour for a gradient wall. Or sort by name, plays or rating, shuffle, or keep the collection's order.
+- **Group walls:** Enter several usernames separated by commas to combine a game group's, club's or café's collections. Each cover shows coloured badges for its owners, with a legend.
+- **Download as PNG:** Export the wallpaper at an exact resolution: this screen, Full HD, QHD, 4K, ultrawide, a phone lock screen, a tablet or a custom size. The export fills the whole frame without gaps.
+- **Photo mosaic:** Pick any picture and rebuild it from your own covers, then download it. The picture never leaves your browser.
+- **Sharp covers:** Small tiles use BGG's thumbnails. Big tiles and high-DPI screens get the full-size cover image.
 - **Tunable layout:** Cover size, overflow past the screen edges and repeat passes for large displays.
 - **Optional overlays:** Show game names on the covers, or make each cover link to its BGG page.
-- **Shuffle:** Mix the order up, or keep the collection's original order.
 - **Previously owned:** Include games marked as _previously owned_. Owned games are always included.
-- **Adjust in place:** Hover the top-right corner of a wallpaper to open the settings panel (⚙), change options and hit **Apply** to regenerate.
+- **Adjust in place:** Hover the top-right corner of a wallpaper to open the settings panel (⚙), change options and hit **Apply** to regenerate. The PNG download and the photo mosaic are in the same panel.
 - **Shareable URLs:** Every wallpaper is a plain `/collection` URL with query parameters (see [Parameters](#parameters)).
 
 ## Using the Live Site
@@ -31,6 +36,12 @@ Try the example wallpaper for the user `besessener`:
 https://gamegallerybuddy.nobuddy.org/collection?username=besessener&size=85&showName=no&showUrl=no&shuffle=yes&overflow=20&repeat=1
 ```
 
+The same collection as a rainbow, with the most played games enlarged:
+
+```
+https://gamegallerybuddy.nobuddy.org/collection?username=besessener&size=85&sort=color&weight=plays
+```
+
 ![Wall preview](https://user-images.githubusercontent.com/8039350/124144974-b876c480-da8c-11eb-9cc0-76a2c350bf6b.png)
 
 ## Parameters
@@ -39,13 +50,16 @@ The form and settings panel cover all of these. They also work directly as `/col
 
 | Parameter          | Required | Default | Description                                                                              |
 | ------------------ | -------- | ------- | ---------------------------------------------------------------------------------------- |
-| `username`         | ✅ Yes   | —       | BGG username of the collection owner.                                                    |
+| `username`         | ✅ Yes   | —       | BGG username of the collection owner. Several names separated by commas (up to 10) make a group wall. |
 | `size`             | ❌ No    | `150`   | Size (in pixels) of each board game cover on the wallpaper.                              |
 | `showName`         | ❌ No    | `false` | Whether to display the game name as an overlay on the image.                             |
 | `showUrl`          | ❌ No    | `true`  | Whether to make game images clickable, linking to their BGG pages.                       |
-| `shuffle`          | ❌ No    | `false` | Shuffle the games randomly (if `true`) or keep their original order.                     |
+| `sort`             | ❌ No    | `collection` | Order of the covers: `collection`, `shuffle`, `color` (rainbow), `name`, `plays` or `rating`. |
+| `weight`           | ❌ No    | `none`  | Tile size: `none` (all equal), `plays` (most played games get bigger tiles) or `rating` (your rating ≥ 8 gets 2×2, ≥ 9 gets 3×3). |
+| `showOwners`       | ❌ No    | `true`  | On group walls, show coloured owner badges on each cover and a legend.                   |
+| `shuffle`          | ❌ No    | `false` | Older form of `sort=shuffle`; used only when `sort` isn't given.                         |
 | `overflow`         | ❌ No    | `0`     | Allows images to overflow the container edges, in pixels.                                |
-| `repeat`           | ❌ No    | `0`     | Repeats the image list `(repeat + 1)` times to extend the wallpaper.                     |
+| `repeat`           | ❌ No    | `0`     | Repeats the image list `(repeat + 1)` times to extend the wallpaper (at most 50).        |
 | `includePrevOwned` | ❌ No    | `false` | Also include games marked as _previously owned_ on BGG. Owned games are always included. |
 
 ## Run It Yourself

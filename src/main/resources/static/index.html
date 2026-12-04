@@ -84,7 +84,8 @@
         }
 
         input[type="text"],
-        input[type="number"] {
+        input[type="number"],
+        select {
             width: 100%;
             padding: 8px 10px;
             border-radius: 6px;
@@ -95,7 +96,8 @@
         }
 
         input[type="text"]:focus,
-        input[type="number"]:focus {
+        input[type="number"]:focus,
+        select:focus {
             outline: none;
             border-color: #ad5725;
         }
@@ -107,6 +109,12 @@
 
         .row .field {
             flex: 1;
+        }
+
+        .hint {
+            margin-top: 4px;
+            font-size: 0.75rem;
+            color: #6a6e7c;
         }
 
         .checkbox-field {
@@ -179,8 +187,9 @@
 
         <form id="collectionForm">
             <div class="field">
-                <label for="username">BGG Username</label>
+                <label for="username">BGG Username(s)</label>
                 <input type="text" id="username" name="username" placeholder="e.g. besessener" required>
+                <p class="hint">Separate several names with commas for a group wall of everyone's games.</p>
             </div>
 
             <div class="row">
@@ -199,6 +208,28 @@
                 <input type="number" id="repeat" name="repeat" value="0" min="0">
             </div>
 
+            <div class="row">
+                <div class="field">
+                    <label for="sort">Order</label>
+                    <select id="sort" name="sort">
+                        <option value="collection">Collection order</option>
+                        <option value="shuffle">Shuffle</option>
+                        <option value="color">Rainbow (by cover colour)</option>
+                        <option value="name">Name</option>
+                        <option value="plays">Most played</option>
+                        <option value="rating">Highest rated</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="weight">Tile size</label>
+                    <select id="weight" name="weight">
+                        <option value="none">All equal</option>
+                        <option value="plays">Bigger = more plays</option>
+                        <option value="rating">Bigger = higher rating</option>
+                    </select>
+                </div>
+            </div>
+
             <div class="checkbox-field">
                 <input type="checkbox" id="showName" name="showName">
                 <label for="showName">Show game name overlay</label>
@@ -210,13 +241,13 @@
             </div>
 
             <div class="checkbox-field">
-                <input type="checkbox" id="shuffle" name="shuffle">
-                <label for="shuffle">Shuffle order</label>
+                <input type="checkbox" id="includePrevOwned" name="includePrevOwned">
+                <label for="includePrevOwned">Include previously owned games</label>
             </div>
 
             <div class="checkbox-field">
-                <input type="checkbox" id="includePrevOwned" name="includePrevOwned">
-                <label for="includePrevOwned">Include previously owned games</label>
+                <input type="checkbox" id="showOwners" name="showOwners" checked>
+                <label for="showOwners">Show owner badges on group walls</label>
             </div>
 
             <button type="submit">Generate Wallpaper</button>
