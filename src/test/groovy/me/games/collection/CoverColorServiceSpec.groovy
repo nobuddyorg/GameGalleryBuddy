@@ -51,7 +51,7 @@ class CoverColorServiceSpec extends Specification {
             CoverColorService.rainbowKey('#00ff00') < CoverColorService.rainbowKey('#0000ff')
             CoverColorService.rainbowKey('#0000ff') < CoverColorService.rainbowKey('#eeeeee')
             CoverColorService.rainbowKey('#eeeeee') < CoverColorService.rainbowKey('#222222')
-            CoverColorService.rainbowKey('#222222') < CoverColorService.rainbowKey(null)
+            CoverColorService.rainbowKey('#222222') < CoverColorService.rainbowKey((String) null)
     }
 
     def "annotate - downloads each cover once and caches its colour"() {
