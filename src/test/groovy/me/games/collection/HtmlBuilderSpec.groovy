@@ -243,7 +243,7 @@ class HtmlBuilderSpec extends Specification {
     def "build - rainbow order asks for cover colours"() {
         given:
             def colors = Mock(CoverColorService)
-            def builder = new HtmlBuilder(new CollectionLoader(bggScraper), colors)
+            def builder = new HtmlBuilder(new CollectionLoader(bggScraper), colors, Mock(GameWeightService))
             bggScraper.fetchCollection("alice") >> new XmlSlurper().parseText("<items>${richItem(id: 1)}${richItem(id: 2)}</items>")
 
         when:
@@ -256,6 +256,27 @@ class HtmlBuilderSpec extends Specification {
             }
             html.indexOf("data-id='2'") < html.indexOf("data-id='1'")
             html.contains("<option value='color' selected='selected'>")
+    }
+
+    def "build - BGG weight looks up complexity only when it is needed"() {
+        given:
+            def weights = Mock(GameWeightService)
+            def builder = new HtmlBuilder(new CollectionLoader(bggScraper), Mock(CoverColorService), weights)
+            bggScraper.fetchCollection("alice") >> new XmlSlurper().parseText("<items>${richItem(id: 1)}${richItem(id: 2)}</items>")
+
+        when:
+            def html = builder.build(new WallpaperOptions(username: 'alice', weight: TileWeighter.Weight.COMPLEXITY))
+
+        then:
+            1 * weights.annotate(_) >> { args -> args[0].find { it.id == '2' }.complexity = 4.1 }
+            html.contains("class='tile s3' data-id='2'")
+            html.contains("class='tile s1' data-id='1'")
+
+        when:
+            builder.build(new WallpaperOptions(username: 'alice', weight: TileWeighter.Weight.BGGRATING))
+
+        then:
+            0 * weights.annotate(_)
     }
 
     def "build - escapes names that contain markup"() {

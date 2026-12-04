@@ -39,6 +39,7 @@ class CollectionLoader {
                 Game game = byId.computeIfAbsent(id) {
                     new Game(id: id,
                             name: item.name.text(),
+                            bggRating: parseRating(item.stats.rating.average.@value.text()),
                             thumbnailUrl: item.thumbnail.text()?.trim() ?: null,
                             imageUrl: item.image.text()?.trim() ?: null)
                 }

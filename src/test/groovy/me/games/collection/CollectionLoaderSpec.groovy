@@ -13,7 +13,7 @@ class CollectionLoaderSpec extends Specification {
              <name>${args.name ?: "Game ${args.id}"}</name>
              <thumbnail>https://cf.geekdo-images.com/t${args.id}.jpg</thumbnail>
              <image>https://cf.geekdo-images.com/i${args.id}.jpg</image>
-             <stats><rating value="${args.rating ?: 'N/A'}"/></stats>
+             <stats><rating value="${args.rating ?: 'N/A'}"><average value="${args.avg ?: '0'}"/></rating></stats>
              <status own="${args.own ?: '1'}" prevowned="${args.prev ?: '0'}"/>
              <numplays>${args.plays ?: 0}</numplays>
            </item>"""
@@ -39,7 +39,7 @@ class CollectionLoaderSpec extends Specification {
 
     def "load - reads plays, rating, thumbnail and full image"() {
         given:
-            bggScraper.fetchCollection('alice') >> xml(item(id: 1, plays: 12, rating: '8.5'))
+            bggScraper.fetchCollection('alice') >> xml(item(id: 1, plays: 12, rating: '8.5', avg: '7.81234'))
 
         when:
             def games = loader.load(['alice'], false)
@@ -51,6 +51,7 @@ class CollectionLoaderSpec extends Specification {
                 name == 'Game 1'
                 plays == 12
                 rating == 8.5
+                bggRating == 7.81234
                 thumbnailUrl == 'https://cf.geekdo-images.com/t1.jpg'
                 imageUrl == 'https://cf.geekdo-images.com/i1.jpg'
                 owners == ['alice']

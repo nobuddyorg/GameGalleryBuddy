@@ -31,22 +31,7 @@ class CoverColorService {
     /** Marks a cover whose colour could not be read, so it isn't downloaded again. */
     private static final String UNKNOWN = ''
 
-    /** Least-recently-used map that forgets the oldest entry once it holds more than maxSize. */
-    static class LruCache<K, V> extends LinkedHashMap<K, V> {
-        final int maxSize
-
-        LruCache(int maxSize) {
-            super(1024, 0.75f, true)
-            this.maxSize = maxSize
-        }
-
-        @Override
-        protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {
-            this.size() > maxSize
-        }
-    }
-
-    private final Map<String, String> cache = Collections.synchronizedMap(new LruCache<String, String>(CACHE_SIZE))
+    private final Map<String, String> cache = LruCache.synchronizedOf(CACHE_SIZE)
 
     private final ExecutorService pool = Executors.newFixedThreadPool(8, { Runnable r ->
         Thread t = new Thread(r, 'cover-color')

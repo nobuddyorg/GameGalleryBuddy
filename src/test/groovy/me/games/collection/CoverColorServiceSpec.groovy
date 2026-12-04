@@ -81,7 +81,7 @@ class CoverColorServiceSpec extends Specification {
 
     def "LruCache - forgets the least recently used entry"() {
         given:
-            def cache = new CoverColorService.LruCache<String, String>(2)
+            def cache = new LruCache<String, String>(2)
 
         when:
             cache.a = '1'

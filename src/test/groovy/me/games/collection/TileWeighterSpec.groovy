@@ -38,9 +38,24 @@ class TileWeighterSpec extends Specification {
             10     | 3
     }
 
+    @Unroll
+    def "spanForBggRating(#rating) == #span and spanForComplexity(#weight) == #wspan"() {
+        expect:
+            TileWeighter.spanForBggRating(rating) == span
+            TileWeighter.spanForComplexity(weight) == wspan
+
+        where:
+            rating | span | weight | wspan
+            null   | 1    | null   | 1
+            7.49   | 1    | 2.49   | 1
+            7.5    | 2    | 2.5    | 2
+            8.0    | 3    | 3.5    | 3
+    }
+
     def "apply - sets spans by the chosen weight"() {
         given:
-            def games = [new Game(plays: 100, rating: 6), new Game(plays: 0, rating: 9.5)]
+            def games = [new Game(plays: 100, rating: 6, bggRating: 6.5, complexity: 4.2),
+                         new Game(plays: 0, rating: 9.5, bggRating: 8.1, complexity: 1.2)]
 
         when:
             TileWeighter.apply(games, Weight.PLAYS)
@@ -55,6 +70,18 @@ class TileWeighterSpec extends Specification {
             games*.span == [1, 3]
 
         when:
+            TileWeighter.apply(games, Weight.BGGRATING)
+
+        then:
+            games*.span == [1, 3]
+
+        when:
+            TileWeighter.apply(games, Weight.COMPLEXITY)
+
+        then:
+            games*.span == [3, 1]
+
+        when:
             TileWeighter.apply(games, Weight.NONE)
 
         then:
@@ -65,6 +92,8 @@ class TileWeighterSpec extends Specification {
         expect:
             Weight.parse('Plays') == Weight.PLAYS
             Weight.parse(' rating ') == Weight.RATING
+            Weight.parse('bggrating') == Weight.BGGRATING
+            Weight.parse('complexity') == Weight.COMPLEXITY
             Weight.parse(null) == Weight.NONE
             Weight.parse('bogus') == Weight.NONE
     }

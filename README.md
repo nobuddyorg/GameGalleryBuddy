@@ -11,8 +11,8 @@
 ## Features
 
 - **Any public collection:** Type a BGG username, click **Generate Wallpaper**, done. No sign-up.
-- **Your shelf by love:** Make the games you play most, or rate highest, take up 2×2 or 3×3 tiles. Your favourites stand out at a glance.
-- **Rainbow shelf:** Sort the covers by their dominant colour for a gradient wall. Or sort by name, plays or rating, shuffle, or keep the collection's order.
+- **Your shelf by love:** Make the games you play most take up 2×2 or 3×3 tiles. You can also size them by your own rating, the BGG community rating or the BGG weight (complexity). Your favourites, or your heaviest games, stand out at a glance.
+- **Rainbow shelf:** Sort the covers by their dominant colour for a gradient wall. You can also sort by name, plays, your rating, BGG rating or BGG weight, shuffle, or keep the collection's order.
 - **Group walls:** Enter several usernames separated by commas to combine a game group's, club's or café's collections. Each cover shows coloured badges for its owners, with a legend.
 - **Download as PNG:** Export the wallpaper at an exact resolution: this screen, Full HD, QHD, 4K, ultrawide, a phone lock screen, a tablet or a custom size. The export fills the whole frame without gaps.
 - **Photo mosaic:** Pick any picture and rebuild it from your own covers, then download it. The picture never leaves your browser.
@@ -54,13 +54,15 @@ The form and settings panel cover all of these. They also work directly as `/col
 | `size`             | ❌ No    | `150`   | Size (in pixels) of each board game cover on the wallpaper.                              |
 | `showName`         | ❌ No    | `false` | Whether to display the game name as an overlay on the image.                             |
 | `showUrl`          | ❌ No    | `true`  | Whether to make game images clickable, linking to their BGG pages.                       |
-| `sort`             | ❌ No    | `collection` | Order of the covers: `collection`, `shuffle`, `color` (rainbow), `name`, `plays` or `rating`. |
-| `weight`           | ❌ No    | `none`  | Tile size: `none` (all equal), `plays` (most played games get bigger tiles) or `rating` (your rating ≥ 8 gets 2×2, ≥ 9 gets 3×3). |
+| `sort`             | ❌ No    | `collection` | Order of the covers: `collection`, `shuffle`, `color` (rainbow), `name`, `plays`, `rating` (yours), `bggrating` or `complexity` (BGG weight, heaviest first). |
+| `weight`           | ❌ No    | `none`  | Tile size: `none` (all equal); `plays` (most played games get bigger tiles); `rating` (your rating ≥ 8 gets 2×2, ≥ 9 gets 3×3); `bggrating` (BGG average ≥ 7.5 gets 2×2, ≥ 8 gets 3×3); `complexity` (BGG weight ≥ 2.5 gets 2×2, ≥ 3.5 gets 3×3). |
 | `showOwners`       | ❌ No    | `true`  | On group walls, show coloured owner badges on each cover and a legend.                   |
 | `shuffle`          | ❌ No    | `false` | Older form of `sort=shuffle`; used only when `sort` isn't given.                         |
 | `overflow`         | ❌ No    | `0`     | Allows images to overflow the container edges, in pixels.                                |
 | `repeat`           | ❌ No    | `0`     | Repeats the image list `(repeat + 1)` times to extend the wallpaper (at most 50).        |
 | `includePrevOwned` | ❌ No    | `false` | Also include games marked as _previously owned_ on BGG. Owned games are always included. |
+
+BGG weight isn't part of BGG's collection data, so `complexity` looks it up for each game, 20 games per request, about 2 seconds apart. The first such wallpaper of a large collection takes a while; the weights are then cached.
 
 ## Run It Yourself
 

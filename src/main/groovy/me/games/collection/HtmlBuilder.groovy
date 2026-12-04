@@ -22,15 +22,17 @@ class HtmlBuilder {
 
     final CollectionLoader collectionLoader
     final CoverColorService coverColorService
+    final GameWeightService gameWeightService
 
     @Autowired
-    HtmlBuilder(CollectionLoader collectionLoader, CoverColorService coverColorService) {
+    HtmlBuilder(CollectionLoader collectionLoader, CoverColorService coverColorService, GameWeightService gameWeightService) {
         this.collectionLoader = collectionLoader
         this.coverColorService = coverColorService
+        this.gameWeightService = gameWeightService
     }
 
     HtmlBuilder(BGGScraper bggScraper) {
-        this(new CollectionLoader(bggScraper), new CoverColorService())
+        this(new CollectionLoader(bggScraper), new CoverColorService(), new GameWeightService(bggScraper))
     }
 
     /** The original parameter list, kept so existing callers keep working. */
@@ -44,6 +46,9 @@ class HtmlBuilder {
         List<String> usernames = opts.usernames
         List<Game> games = collectionLoader.load(usernames, opts.includePrevOwned)
 
+        if (opts.weight == TileWeighter.Weight.COMPLEXITY || opts.order == WallpaperOrder.COMPLEXITY) {
+            gameWeightService.annotate(games)
+        }
         TileWeighter.apply(games, opts.weight)
         if (opts.order == WallpaperOrder.COLOR) {
             coverColorService.annotate(games)
@@ -224,13 +229,17 @@ class HtmlBuilder {
             color     : 'Rainbow (by cover colour)',
             name      : 'Name',
             plays     : 'Most played',
-            rating    : 'Highest rated',
+            rating    : 'My rating',
+            bggrating : 'BGG rating',
+            complexity: 'BGG weight (heaviest first)',
     ]
 
     static final Map<String, String> WEIGHT_OPTIONS = [
-            none  : 'All equal',
-            plays : 'Bigger = more plays',
-            rating: 'Bigger = higher rating',
+            none      : 'All equal',
+            plays     : 'Bigger = more plays',
+            rating    : 'Bigger = my rating',
+            bggrating : 'Bigger = BGG rating',
+            complexity: 'Bigger = heavier (BGG weight)',
     ]
 
     static final Map<String, String> EXPORT_PRESETS = [

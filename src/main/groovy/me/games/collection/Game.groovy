@@ -15,6 +15,10 @@ class Game {
     int plays = 0
     /** The owners' own BGG rating, averaged over the owners who rated it; null when unrated. */
     BigDecimal rating
+    /** BGG's community average rating. */
+    BigDecimal bggRating
+    /** BGG weight: average complexity from 1 (light) to 5 (heavy); set only when requested. */
+    BigDecimal complexity
     List<String> owners = []
 
     /** Tile span (1, 2 or 3 cells per side), set by {@link TileWeighter}. */
