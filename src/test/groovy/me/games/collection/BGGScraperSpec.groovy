@@ -73,4 +73,43 @@ class BGGScraperSpec extends Specification {
             result.item[0].name.text() == "Game 3"
             1 * scraper.sleepMs(5_000)
     }
+
+    def "fetchCollection - URL-encodes the username"() {
+        given:
+            def conn = Mock(HttpURLConnection)
+            conn.getResponseCode() >> 200
+            conn.getInputStream() >> new ByteArrayInputStream('<items/>'.bytes)
+
+        when:
+            scraper.fetchCollection("Jane Doe&x=1")
+
+        then:
+            1 * scraper.openConnection('https://boardgamegeek.com/xmlapi2/collection?username=Jane+Doe%26x%3D1&stats=1') >> conn
+    }
+
+    def "fetchThings - asks for stats of up to 20 ids, retrying when throttled"() {
+        given:
+            def throttled = Mock(HttpURLConnection)
+            throttled.getResponseCode() >> 429
+            def conn = Mock(HttpURLConnection)
+            conn.getResponseCode() >> 200
+            conn.getInputStream() >> new ByteArrayInputStream(
+                    '<items><item id="13"><statistics><ratings><averageweight value="2.3"/></ratings></statistics></item></items>'.bytes)
+
+        when:
+            def result = scraper.fetchThings(['13', '42'])
+
+        then:
+            2 * scraper.openConnection('https://boardgamegeek.com/xmlapi2/thing?id=13,42&stats=1') >>> [throttled, conn]
+            1 * scraper.sleepMs(5_000)
+            result.item[0].statistics.ratings.averageweight.@value.text() == '2.3'
+    }
+
+    def "fetchThings - refuses more than 20 ids"() {
+        when:
+            scraper.fetchThings((1..21)*.toString())
+
+        then:
+            thrown(IllegalArgumentException)
+    }
 }

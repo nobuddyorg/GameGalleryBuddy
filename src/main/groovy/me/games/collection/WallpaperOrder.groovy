@@ -2,7 +2,7 @@ package me.games.collection
 
 /** The order in which covers are laid out on the wallpaper. */
 enum WallpaperOrder {
-    COLLECTION, SHUFFLE, COLOR, NAME, PLAYS, RATING
+    COLLECTION, SHUFFLE, COLOR, NAME, PLAYS, RATING, BGGRATING, COMPLEXITY
 
     /**
      * Reads the {@code sort} parameter. Old URLs only carry {@code shuffle=true}, which
@@ -19,7 +19,7 @@ enum WallpaperOrder {
                 Collections.shuffle(games)
                 break
             case COLOR:
-                games.sort { CoverColorService.rainbowKey(it.color) }
+                games.sort { CoverColorService.rainbowKey((Game) it) }
                 break
             case NAME:
                 games.sort { (it.name ?: '').toLowerCase() }
@@ -29,6 +29,12 @@ enum WallpaperOrder {
                 break
             case RATING:
                 games.sort { -(it.rating ?: 0) }
+                break
+            case BGGRATING:
+                games.sort { -(it.bggRating ?: 0) }
+                break
+            case COMPLEXITY:
+                games.sort { -(it.complexity ?: 0) }
                 break
             default:
                 break

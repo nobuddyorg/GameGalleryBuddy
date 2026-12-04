@@ -51,7 +51,7 @@ class CoverColorServiceSpec extends Specification {
             CoverColorService.rainbowKey('#00ff00') < CoverColorService.rainbowKey('#0000ff')
             CoverColorService.rainbowKey('#0000ff') < CoverColorService.rainbowKey('#eeeeee')
             CoverColorService.rainbowKey('#eeeeee') < CoverColorService.rainbowKey('#222222')
-            CoverColorService.rainbowKey('#222222') < CoverColorService.rainbowKey(null)
+            CoverColorService.rainbowKey('#222222') < CoverColorService.rainbowKey((String) null)
     }
 
     def "annotate - downloads each cover once and caches its colour"() {
@@ -81,7 +81,7 @@ class CoverColorServiceSpec extends Specification {
 
     def "LruCache - forgets the least recently used entry"() {
         given:
-            def cache = new CoverColorService.LruCache<String, String>(2)
+            def cache = new LruCache<String, String>(2)
 
         when:
             cache.a = '1'
@@ -91,5 +91,54 @@ class CoverColorServiceSpec extends Specification {
 
         then:
             cache.keySet() as List == ['a', 'c']
+    }
+
+    def "analyse - reports average, accent and the accent's share of the cover"() {
+        given: "dark grey with a red band over the top 24 of 64 rows"
+            def cover = image { g ->
+                g.color = new Color(40, 40, 40)
+                g.fillRect(0, 0, 64, 64)
+                g.color = new Color(220, 20, 20)
+                g.fillRect(0, 0, 64, 24)
+            }
+
+        when:
+            def c = CoverColorService.analyse(cover)
+
+        then:
+            Color.decode(c.accent).red > 180
+            Math.abs(c.accentShare - 24 / 64d) < 0.05
+            Color.decode(c.average).red > Color.decode(c.average).blue
+    }
+
+    def "oklch - matches reference values"() {
+        expect:
+            def red = CoverColorService.oklch('#ff0000')
+            Math.abs(red[0] - 0.628) < 0.01
+            Math.abs(red[1] - 0.258) < 0.01
+            Math.abs(red[2] - 29.2) < 0.5
+            CoverColorService.oklch('#ffffff')[0] > 0.99
+            CoverColorService.oklch('#808080')[1] < 0.001
+    }
+
+    def "rainbowKey - greyish covers sort by a clear accent, otherwise with the greys"() {
+        given:
+            def blueAccent = new Game(color: '#7f7f80', accentColor: '#1030e0', accentShare: 0.3)
+            def tinyAccent = new Game(color: '#7f7f80', accentColor: '#1030e0', accentShare: 0.05)
+            def pureBlue = new Game(color: '#1030e0')
+
+        expect:
+            Math.floor(CoverColorService.rainbowKey(blueAccent)) == Math.floor(CoverColorService.rainbowKey(pureBlue))
+            CoverColorService.rainbowKey(tinyAccent) >= 100
+    }
+
+    def "rainbowKey - snakes light/dark within neighbouring bands"() {
+        given: "a light and a dark orange (OKLCH hues 67° and 56°, both in band 1)"
+            def keys = ['#ffd8b0', '#804000'].collect { CoverColorService.rainbowKey(it) }
+
+        expect: "same band; band 1 runs dark to light, so the dark one comes first"
+            Math.floor(keys[0]) == 1d
+            Math.floor(keys[1]) == 1d
+            keys[1] < keys[0]
     }
 }

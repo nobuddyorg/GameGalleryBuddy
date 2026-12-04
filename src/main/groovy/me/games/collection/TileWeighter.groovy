@@ -7,7 +7,7 @@ package me.games.collection
 class TileWeighter {
 
     enum Weight {
-        NONE, PLAYS, RATING
+        NONE, PLAYS, RATING, BGGRATING, COMPLEXITY
 
         static Weight parse(String value) {
             values().find { it.name().equalsIgnoreCase(value?.trim()) } ?: NONE
@@ -22,6 +22,12 @@ class TileWeighter {
                 break
             case Weight.RATING:
                 games.each { it.span = spanForRating(it.rating) }
+                break
+            case Weight.BGGRATING:
+                games.each { it.span = spanForBggRating(it.bggRating) }
+                break
+            case Weight.COMPLEXITY:
+                games.each { it.span = spanForComplexity(it.complexity) }
                 break
             default:
                 games.each { it.span = 1 }
@@ -38,5 +44,17 @@ class TileWeighter {
     static int spanForRating(BigDecimal rating) {
         if (rating == null) return 1
         rating >= 9 ? 3 : rating >= 8 ? 2 : 1
+    }
+
+    /** BGG averages cluster between 6 and 8, so the bar is lower than for personal ratings. */
+    static int spanForBggRating(BigDecimal rating) {
+        if (rating == null) return 1
+        rating >= 8 ? 3 : rating >= 7.5 ? 2 : 1
+    }
+
+    /** BGG weight runs from 1 (light) to 5 (heavy). */
+    static int spanForComplexity(BigDecimal weight) {
+        if (weight == null) return 1
+        weight >= 3.5 ? 3 : weight >= 2.5 ? 2 : 1
     }
 }

@@ -14,6 +14,10 @@ class BGGScraper {
     private static final int READ_TIMEOUT_MS = 10_000
     private static final int MAX_ATTEMPTS = 20
 
+    static final String API_BASE = 'https://boardgamegeek.com/xmlapi2'
+    /** The thing endpoint accepts at most 20 ids per request. */
+    static final int MAX_THING_IDS = 20
+
     String apiToken = System.getenv('BGG_API_TOKEN')
 
     protected HttpURLConnection openConnection(String urlString) {
@@ -25,14 +29,29 @@ class BGGScraper {
     }
 
     def fetchCollection(String username) {
+        fetchXml("$API_BASE/collection?username=${URLEncoder.encode(username, 'UTF-8')}&stats=1",
+                "BGG collection for '$username'")
+    }
+
+    /** Fetches up to {@link #MAX_THING_IDS} games with their statistics (ratings, average weight). */
+    def fetchThings(List<String> ids) {
+        if (ids.size() > MAX_THING_IDS) {
+            throw new IllegalArgumentException("BGG accepts at most $MAX_THING_IDS ids per thing request")
+        }
+        def encoded = ids.collect { URLEncoder.encode(it, 'UTF-8') }.join(',')
+        fetchXml("$API_BASE/thing?id=$encoded&stats=1", "BGG things ${ids.join(',')}")
+    }
+
+    /**
+     * GETs BGG XML, waiting while BGG queues the request (202) and retrying on
+     * errors, including throttling (429).
+     */
+    protected fetchXml(String urlString, String what) {
 
         if (!apiToken) {
             log.error('BGG_API_TOKEN is not set. Cannot call BoardGameGeek XML API.')
             throw new IllegalStateException('BGG_API_TOKEN is not set')
         }
-
-        String baseUrl = 'https://boardgamegeek.com/xmlapi2/collection'
-        String urlString = "$baseUrl?username=${URLEncoder.encode(username, 'UTF-8')}&stats=1"
 
         String content
         Exception lastError
@@ -66,7 +85,7 @@ class BGGScraper {
         }
 
         if (!content) {
-            throw new IllegalStateException("Failed to fetch BGG collection for '$username' after $MAX_ATTEMPTS attempts", lastError)
+            throw new IllegalStateException("Failed to fetch $what after $MAX_ATTEMPTS attempts", lastError)
         }
 
         new XmlSlurper().parseText(content)
