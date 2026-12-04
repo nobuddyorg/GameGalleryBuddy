@@ -68,7 +68,7 @@ class HtmlBuilderSpec extends Specification {
 
         then:
             println(result)
-            result.contains("<body>")
+            result.contains("<body ")
             result.contains("</body>")
             !result.contains("<div class='image'>")
     }
@@ -220,7 +220,10 @@ class HtmlBuilderSpec extends Specification {
         then:
             html.contains("<title>alice, bob: group collection</title>")
             html.contains("data-owners='alice,bob'")
-            html.contains("<i style='background-color: #e6194b' title='alice'>A</i><i style='background-color: #3cb44b' title='bob'>B</i>")
+            html.contains("<i style='background-color: #e6194b' title='alice'>A</i>")
+            html.contains("<i style='background-color: #3cb44b' title='bob'>B</i>")
+            html.count("title='alice'>A</i>") == 1
+            html.count("title='bob'>B</i>") == 2
             html.contains("<div class='legend'>")
             html.contains('data-owner-colors=\'{"alice":"#e6194b","bob":"#3cb44b"}\'')
     }

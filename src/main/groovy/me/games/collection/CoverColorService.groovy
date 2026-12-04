@@ -60,11 +60,14 @@ class CoverColorService {
 
     /** Sets {@link Game#color} on every game, downloading uncached covers in parallel. */
     void annotate(List<Game> games) {
-        def missing = games.collect { it.thumbnailUrl ?: it.imageUrl }.findAll { it && !cache.containsKey(it) }.unique()
+        // Locals, so the tasks don't depend on private member lookup from inside closures.
+        def colors = cache
+        def service = this
+        def missing = games.collect { it.thumbnailUrl ?: it.imageUrl }.findAll { it && !colors.containsKey(it) }.unique()
         if (missing) {
             List<Callable<Void>> tasks = missing.collect { url ->
                 ({ ->
-                    cache.put(url, safeColorOf(url))
+                    colors.put(url, service.safeColorOf(url))
                     null
                 } as Callable<Void>)
             }
@@ -76,7 +79,7 @@ class CoverColorService {
         }
     }
 
-    private String safeColorOf(String url) {
+    protected String safeColorOf(String url) {
         try {
             def image = download(url)
             image ? toHex(dominantColor(image)) : UNKNOWN

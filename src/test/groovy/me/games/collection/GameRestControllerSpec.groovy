@@ -9,7 +9,7 @@ import spock.lang.Specification
 
 class GameRestControllerSpec extends Specification {
 
-    def htmlBuilder = Mock(HtmlBuilder)
+    def htmlBuilder = Mock(HtmlBuilder, constructorArgs: [Mock(BGGScraper)])
     def controller = new GameRestController(htmlBuilder)
 
     def setup() {

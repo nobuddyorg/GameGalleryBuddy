@@ -16,7 +16,8 @@ class TileWeighterSpec extends Specification {
             plays | max | span
             0     | 100 | 1
             1     | 100 | 1
-            9     | 100 | 2
+            9     | 100 | 1
+            10    | 100 | 2
             40    | 100 | 3
             100   | 100 | 3
             5     | 0   | 1
