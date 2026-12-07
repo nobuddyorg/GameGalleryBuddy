@@ -1,9 +1,11 @@
 version: 2
 updates:
   - package-ecosystem: "gradle"
-    directory: "."
+    directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    cooldown:
+      default-days: 7
     groups:
       minor-and-patch:
         patterns:
@@ -13,9 +15,11 @@ updates:
           - "patch"
 
   - package-ecosystem: "docker"
-    directory: "."
+    directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    cooldown:
+      default-days: 7
     groups:
       minor-and-patch:
         patterns:
@@ -23,3 +27,15 @@ updates:
         update-types:
           - "minor"
           - "patch"
+
+  # The workflows' actions had no entry, so nothing ever proposed their updates.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns:
+          - "*"
