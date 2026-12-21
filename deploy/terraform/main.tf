@@ -84,4 +84,9 @@ resource "cloudflare_record" "app" {
   # Caddy issues its own Let's Encrypt cert and needs to see real client
   # IPs/ACME challenges directly - keep this record un-proxied (grey cloud).
   proxied = false
+  # The subdomain belongs to this app alone. If the record already exists in
+  # Cloudflare but not in the state (recreated by hand, or state lost), adopt
+  # and overwrite it instead of failing the deploy with "expected DNS record
+  # to not already be present but already exists".
+  allow_overwrite = true
 }
