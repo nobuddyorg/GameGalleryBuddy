@@ -28,8 +28,12 @@ class BGGScraper {
         sleep(ms)
     }
 
+    /**
+     * Fetches the base games of a collection. BGG reports expansions with subtype
+     * boardgame too, so only excludesubtype=boardgameexpansion keeps them off the wall.
+     */
     def fetchCollection(String username) {
-        fetchXml("$API_BASE/collection?username=${URLEncoder.encode(username, 'UTF-8')}&stats=1",
+        fetchXml("$API_BASE/collection?username=${URLEncoder.encode(username, 'UTF-8')}&excludesubtype=boardgameexpansion&stats=1",
                 "BGG collection for '$username'")
     }
 

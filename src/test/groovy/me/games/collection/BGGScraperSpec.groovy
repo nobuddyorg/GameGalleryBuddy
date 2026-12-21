@@ -74,7 +74,7 @@ class BGGScraperSpec extends Specification {
             1 * scraper.sleepMs(5_000)
     }
 
-    def "fetchCollection - URL-encodes the username"() {
+    def "fetchCollection - URL-encodes the username and leaves out expansions"() {
         given:
             def conn = Mock(HttpURLConnection)
             conn.getResponseCode() >> 200
@@ -84,7 +84,7 @@ class BGGScraperSpec extends Specification {
             scraper.fetchCollection("Jane Doe&x=1")
 
         then:
-            1 * scraper.openConnection('https://boardgamegeek.com/xmlapi2/collection?username=Jane+Doe%26x%3D1&stats=1') >> conn
+            1 * scraper.openConnection('https://boardgamegeek.com/xmlapi2/collection?username=Jane+Doe%26x%3D1&excludesubtype=boardgameexpansion&stats=1') >> conn
     }
 
     def "fetchThings - asks for stats of up to 20 ids, retrying when throttled"() {

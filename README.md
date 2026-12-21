@@ -10,7 +10,7 @@
 
 ## Features
 
-- **Any public collection:** Type a BGG username, click **Generate Wallpaper**, done. No sign-up.
+- **Any public collection:** Type a BGG username, click **Generate Wallpaper**, done. No sign-up. Expansions are left out, so the wall shows base games only.
 - **Your shelf by love:** Make the games you play most take up 2×2 or 3×3 tiles. You can also size them by your own rating, the BGG community rating or the BGG weight (complexity). Your favourites, or your heaviest games, stand out at a glance.
 - **Rainbow shelf:** Sort the covers by their dominant colour for a gradient wall. You can also sort by name, plays, your rating, BGG rating or BGG weight, shuffle, or keep the collection's order.
 - **Group walls:** Enter several usernames separated by commas to combine a game group's, club's or café's collections. Each cover shows coloured badges for its owners, with a legend.
