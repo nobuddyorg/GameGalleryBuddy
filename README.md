@@ -83,6 +83,8 @@ The hosted site is the easiest way to use GameGalleryBuddy. To run your own copy
 
 4. Open <http://localhost:8080/>.
 
+If you put your copy online, change the legal notice link in `src/main/resources/static/index.html`: it names the operator of the original site.
+
 Deployment recipes (Terraform and Ansible) live in [`deploy/`](deploy).
 
 ## Contributing
