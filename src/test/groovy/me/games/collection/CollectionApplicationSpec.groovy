@@ -55,6 +55,13 @@ class CollectionApplicationSpec {
     }
 
     @Test
+    void startPageLinksTheLegalNotice() {
+        def page = restTemplate.getForEntity("http://localhost:${port}/", String)
+        assert page.statusCode == HttpStatus.OK
+        assert page.body.contains('<a href="https://nobuddy.org/about">Legal notice (Impressum)</a>')
+    }
+
+    @Test
     void mainMethodIsCovered() {
         CollectionApplication.main(new String[0])
     }
