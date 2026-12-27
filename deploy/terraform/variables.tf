@@ -57,5 +57,5 @@ variable "dns_zone_name" {
 variable "subdomain" {
   description = "Subdomain the app is served on - the whole app (UI + API) lives on one origin here, unlike RideMergeBuddy's split frontend/backend"
   type        = string
-  default     = "gamegallerybuddy"
+  default     = "gamegallery"
 }

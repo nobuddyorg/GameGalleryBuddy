@@ -2,7 +2,7 @@
 
 **Your board game shelf, as a wallpaper.** Enter a [BoardGameGeek](https://boardgamegeek.com) username and GameGalleryBuddy tiles every game cover from that collection into one wallpaper page. Use it as a desktop background, a second-screen display or a poster.
 
-**Live:** [gamegallerybuddy.nobuddy.org](https://gamegallerybuddy.nobuddy.org/)
+**Live:** [gamegallery.nobuddy.org](https://gamegallery.nobuddy.org/)
 
 <img src="src/main/resources/static/powered-by-bgg.png" alt="Powered by BGG" width="140">
 
@@ -25,7 +25,7 @@
 
 ## Using the Live Site
 
-1. Open [gamegallerybuddy.nobuddy.org](https://gamegallerybuddy.nobuddy.org/).
+1. Open [gamegallery.nobuddy.org](https://gamegallery.nobuddy.org/).
 2. Enter your BGG username and adjust the options if you like.
 3. Click **Generate Wallpaper**.
 4. Bookmark the result, or use the settings panel (⚙) to tweak it.
@@ -33,13 +33,13 @@
 Try the example wallpaper for the user `besessener`:
 
 ```
-https://gamegallerybuddy.nobuddy.org/collection?username=besessener&size=85&showName=no&showUrl=no&shuffle=yes&overflow=20&repeat=1
+https://gamegallery.nobuddy.org/collection?username=besessener&size=85&showName=no&showUrl=no&shuffle=yes&overflow=20&repeat=1
 ```
 
 The same collection as a rainbow, with the most played games enlarged:
 
 ```
-https://gamegallerybuddy.nobuddy.org/collection?username=besessener&size=85&sort=color&weight=plays
+https://gamegallery.nobuddy.org/collection?username=besessener&size=85&sort=color&weight=plays
 ```
 
 ![Wall preview](https://user-images.githubusercontent.com/8039350/124144974-b876c480-da8c-11eb-9cc0-76a2c350bf6b.png)
