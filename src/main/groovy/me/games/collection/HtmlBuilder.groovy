@@ -18,7 +18,7 @@ class HtmlBuilder {
             '#911eb4', '#42d4f4', '#f032e6', '#bfef45', '#fabed4',
     ]
 
-    static final String ICON_URL = 'https://raw.githubusercontent.com/nobuddyorg/nobuddyorg.github.io/refs/heads/main/web-buddy/public/logos/gamegallery.svg'
+    static final String ICON_URL = '/logo.svg'
 
     final CollectionLoader collectionLoader
     final CoverColorService coverColorService
@@ -459,6 +459,8 @@ class HtmlBuilder {
 
             #settings-panel .checkbox-field label { margin-bottom: 0; }
 
+            #settings-panel .checkbox-field input { accent-color: #b93f86; }
+
             #settings-panel button,
             #mosaic-view button {
                 width: 100%;
@@ -466,8 +468,8 @@ class HtmlBuilder {
                 padding: 7px;
                 border: none;
                 border-radius: 4px;
-                background-color: #ad5725;
-                color: #ffffff;
+                background-color: #ff7fc4;
+                color: #17203a;
                 font-weight: 600;
                 cursor: pointer;
             }
