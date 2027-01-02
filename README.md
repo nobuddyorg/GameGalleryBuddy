@@ -83,6 +83,19 @@ The hosted site is the easiest way to use GameGalleryBuddy. To run your own copy
 
 4. Open <http://localhost:8080/>.
 
+### Accessibility and Lighthouse checks
+
+CI checks the start page and the wallpaper with its settings against WCAG 2.2 AA (axe) and against the Lighthouse budgets in [`tests/ui/lighthouserc.json`](tests/ui/lighthouserc.json). A small stand-in answers for BoardGameGeek, so no token is needed. To run them yourself (Java 21 and Node.js 22.19 or newer):
+
+```bash
+./gradlew bootJar
+cd tests/ui
+npm ci
+npx playwright install chromium
+npm test
+npm run lighthouse   # uses Chrome, or the browser in CHROME_PATH
+```
+
 If you put your copy online, change the legal notice link in `src/main/resources/static/index.html`: it names the operator of the original site.
 
 Deployment recipes (Terraform and Ansible) live in [`deploy/`](deploy).
