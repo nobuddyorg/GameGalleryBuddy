@@ -31,6 +31,24 @@ class BGGScraperSpec extends Specification {
             result.item[0].name.text() == "Game 1"
     }
 
+    def "fetchCollection - asks the configured address, BGG unless set"() {
+
+        given:
+            def conn = Mock(HttpURLConnection)
+            conn.getResponseCode() >> 200
+            conn.getInputStream() >> { new ByteArrayInputStream('<items/>'.bytes) }
+
+        expect:
+            new BGGScraper().apiBase == BGGScraper.API_BASE
+
+        when:
+            scraper.apiBase = 'http://localhost:1'
+            scraper.fetchCollection('testuser')
+
+        then:
+            1 * scraper.openConnection({ it.startsWith('http://localhost:1/collection?username=testuser&') }) >> conn
+    }
+
     def "fetchCollection - retries when in queue (202) then succeeds"() {
 
         given:

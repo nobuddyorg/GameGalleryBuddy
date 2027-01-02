@@ -85,3 +85,57 @@ jobs:
 
           echo "Timeout reached, condition not met."
           exit 1
+
+  # The built app with a stand-in for BoardGameGeek (tests/ui/serve.mjs), so this needs no token.
+  ui-quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Use Java 21
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
+
+      - name: Build the app
+        run: ./gradlew bootJar
+
+      - name: Install the browser
+        working-directory: ./tests/ui
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Accessibility tests
+        working-directory: ./tests/ui
+        run: npm test
+
+      - name: Lighthouse
+        if: always()
+        working-directory: ./tests/ui
+        run: |
+          export CHROME_PATH="$(node -p "require('@playwright/test').chromium.executablePath()")"
+          npm run lighthouse
+
+      - name: Append Lighthouse scores to GitHub Summary
+        if: always()
+        working-directory: ./tests/ui
+        run: npm run lighthouse:summary
+
+      - name: Upload reports
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ui-quality-reports
+          path: |
+            tests/ui/lighthouse-reports
+            tests/ui/playwright-report
+          retention-days: 7

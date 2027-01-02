@@ -1,0 +1,16 @@
+{
+  "name": "gamegallerybuddy-ui-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "axe and Lighthouse against the built app, with a stand-in for BoardGameGeek",
+  "scripts": {
+    "test": "playwright test",
+    "lighthouse": "lhci autorun --config=lighthouserc.json",
+    "lighthouse:summary": "node lighthouse-summary.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@lhci/cli": "^0.18.0",
+    "@playwright/test": "^1.66.1"
+  }
+}

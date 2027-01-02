@@ -19,6 +19,8 @@ class BGGScraper {
     static final int MAX_THING_IDS = 20
 
     String apiToken = System.getenv('BGG_API_TOKEN')
+    /** tests/ui points this at a stand-in. */
+    String apiBase = System.getenv('BGG_API_BASE') ?: API_BASE
 
     protected HttpURLConnection openConnection(String urlString) {
         (HttpURLConnection) new URL(urlString).openConnection()
@@ -33,7 +35,7 @@ class BGGScraper {
      * boardgame too, so only excludesubtype=boardgameexpansion keeps them off the wall.
      */
     def fetchCollection(String username) {
-        fetchXml("$API_BASE/collection?username=${URLEncoder.encode(username, 'UTF-8')}&excludesubtype=boardgameexpansion&stats=1",
+        fetchXml("$apiBase/collection?username=${URLEncoder.encode(username, 'UTF-8')}&excludesubtype=boardgameexpansion&stats=1",
                 "BGG collection for '$username'")
     }
 
@@ -43,7 +45,7 @@ class BGGScraper {
             throw new IllegalArgumentException("BGG accepts at most $MAX_THING_IDS ids per thing request")
         }
         def encoded = ids.collect { URLEncoder.encode(it, 'UTF-8') }.join(',')
-        fetchXml("$API_BASE/thing?id=$encoded&stats=1", "BGG things ${ids.join(',')}")
+        fetchXml("$apiBase/thing?id=$encoded&stats=1", "BGG things ${ids.join(',')}")
     }
 
     /**

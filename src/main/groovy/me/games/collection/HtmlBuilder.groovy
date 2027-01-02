@@ -70,6 +70,7 @@ class HtmlBuilder {
             head {
                 meta(charset: 'UTF-8')
                 meta(name: 'viewport', content: 'width=device-width, initial-scale=1.0')
+                meta(name: 'description', content: 'Board game covers of a BoardGameGeek collection as a wallpaper.')
                 title(group ? "$displayName: group collection" : "$displayName's collection")
                 link(rel: 'icon', type: 'image/svg+xml', href: ICON_URL)
                 style(type: 'text/css') { mkp.yieldUnescaped(css(opts)) }
@@ -80,7 +81,7 @@ class HtmlBuilder {
                     'data-show-name': opts.showName,
                     'data-owner-colors': JsonOutput.toJson(badges ? ownerColors : [:])) {
 
-                div(class: 'wall') {
+                main(class: 'wall') {
                     games.each { Game game ->
                         int px = opts.size * game.span
                         def content = {
@@ -135,7 +136,7 @@ class HtmlBuilder {
                 }
 
                 div(id: 'settings-hotzone') {
-                    button(id: 'settings-toggle', type: 'button', title: 'Settings',
+                    button(id: 'settings-toggle', type: 'button', title: 'Settings', 'aria-label': 'Settings',
                             onclick: "document.getElementById('settings-panel').classList.toggle('open'); document.getElementById('settings-hotzone').classList.toggle('panel-open')", '⚙')
                 }
 
@@ -399,6 +400,7 @@ class HtmlBuilder {
             }
 
             #settings-toggle:hover,
+            #settings-toggle:focus-visible,
             #settings-hotzone.panel-open #settings-toggle {
                 opacity: 1;
             }
@@ -451,7 +453,8 @@ class HtmlBuilder {
                 display: flex;
                 align-items: center;
                 gap: 6px;
-                margin-bottom: 8px;
+                min-height: 24px;
+                margin-bottom: 4px;
             }
 
             #settings-panel .checkbox-field label { margin-bottom: 0; }

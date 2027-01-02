@@ -45,3 +45,10 @@ deploy/terraform/terraform.tfvars
 deploy/terraform/backend.hcl
 deploy/ansible/inventory.ini
 gamegallerybuddy-image.tar
+
+### UI checks ###
+node_modules/
+tests/ui/.lighthouseci/
+tests/ui/lighthouse-reports/
+tests/ui/playwright-report/
+tests/ui/test-results/
